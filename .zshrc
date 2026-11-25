@@ -118,9 +118,9 @@ if [ -f ~/.env ]; then
     done < ~/.env
 fi
 export PATH="$HOME/.local/bin:$PATH"
-export ANTHROPIC_API_KEY=x
-export ANTHROPIC_BASE_URL=http://127.0.0.1:3456
 
+# Meridian routing is scoped to opencode only. Pi routes via ~/.pi/agent/models.json.
+# Claude Code must NOT inherit ANTHROPIC_BASE_URL (web_search is rejected by Meridian).
 # Auto-start Meridian proxy when launching opencode
 opencode() {
   if ! lsof -ti :3456 >/dev/null 2>&1; then
@@ -128,5 +128,5 @@ opencode() {
     disown
     sleep 2
   fi
-  command opencode "$@"
+  ANTHROPIC_API_KEY=x ANTHROPIC_BASE_URL=http://127.0.0.1:3456 command opencode "$@"
 }
