@@ -130,3 +130,14 @@ opencode() {
   fi
   ANTHROPIC_API_KEY=x ANTHROPIC_BASE_URL=http://127.0.0.1:3456 command opencode "$@"
 }
+
+# Start pi with a topic name; the tmux window takes the same name so the status
+# bar (which shows #I:#W) reads e.g. `3:fix-oauth`. Name is in argv → exact restore.
+p() {
+  [ -n "$TMUX_PANE" ] && tmux rename-window -t "$TMUX_PANE" "$1" 2>/dev/null
+  command pi -n "$1" "${@:2}"
+}
+# List every pane across all tmux sessions: session:win | name | cwd | command
+panes() {
+  tmux list-panes -a -F '#{session_name}:#{window_index}|#{window_name}|#{pane_current_path}|#{pane_current_command}' | column -t -s '|'
+}
